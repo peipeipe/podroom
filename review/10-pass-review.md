@@ -32,3 +32,18 @@ Verification: exported file header/length assertions plus existing cut/overlap/W
 Reviewed IndexedDB chunk recovery and library metadata against the browser recording generated in pass 5.
 Found P1/P2: edit settings disappeared when reopening a saved recording; cross-tab localStorage snapshots could hide the other tab's session; receiving a guest original reset edits already underway. Added device-local edit snapshots (trim, cuts, fades, gains, offsets and title), restored on reopening. Library now reconciles with actual IndexedDB session metadata, preserving interrupted recordings and actual durations. Receiving a remote original preserves current editing decisions. Added safe JSON parsing and storage failure notices.
 Verification: final browser reopen after reload checks persisted cuts and edited duration; IndexedDB remains the source of audio truth. No cloud storage is implied.
+
+## 7. Narrow mobile layout
+Evidence: actual browser viewport 341 CSS px wide; `scrollWidth === innerWidth` (341), screenshot `/workspace/shared/podroom-mobile-studio.jpg` and editor screenshot `/workspace/shared/podroom-mobile341.jpg`. Desktop was resized via the native window/DevTools divider; this is a responsive browser test, not a physical iPhone test.
+Found P2: episode title and connection copy crowded the same mobile row; controls had unnecessarily small 13px labels; transport stayed sticky even outside recording. Stacked session metadata on phones, increased critical labels to 14px, and restricted sticky transport to active recording. Added explicit Guide accessible name after its visual label is hidden on phones.
+Verification: no horizontal overflow at 341px. Final recapture after CSS deployment verifies stack and labels. Physical mobile audio and background capture remain untested.
+
+## 8. Keyboard, names and contrast
+Evidence: keyboard Enter activated the Studio navigation in the 341px browser test; visible focus outline rendered. All critical form fields have explicit or wrapping labels. Measured token contrast: main text/background 15.6:1, muted text/background 7.4:1, record action dark text/orange 6.4:1 (rounded values in command output).
+Found P1/P2: hidden mobile Guide label made its icon-only button unnamed; changing hash through Skip/Brand could destroy guest invite parameters; file input was nested inside a button; dropdown caret was too dark. Added explicit accessible name, preserved initial invite parameters and hash-safe navigation, moved file input outside its trigger, recolored the official Phosphor caret. View transitions move focus to headings on user actions; errors announce as alerts. Reduced-motion preference is honored.
+Verification: keyboard activation observed; HTML DOM labels checked; no claim of complete screen-reader conformance.
+
+## 9. Errors, privacy and data preservation
+Reviewed failed microphone acquisition (observed in pass 2), failed two-tab ICE connection (observed in pass 3), unsupported file decoding, TURN storage, and repeated recording while previewing.
+Found P1/P2: failed file imports cleared the current session association; third+ files were silently ignored; starting a new capture could leave preview audio playing; imported edits received a misleading claim that originals were in the library. Decode errors were technical English. Fixed all five paths. Added explicit TURN credential storage disclosure and a clear-setting control. Browser scripts/worklets stay under the existing CSP; no unsafe-inline/eval added.
+Verification: syntax and 12 audio/transport tests passed; final browser checks cover invalid edit ranges and retry. Network limitation: secret invitation issuance works, but this Cloud browser's 2-tab ICE path timed out; no claim of real-network call validation.
