@@ -5,3 +5,4 @@
 .live-return{display:none}.is-recording .live-return{display:block;position:fixed;bottom:20px;right:24px;z-index:15;padding:12px 18px;min-height:46px;background:var(--accent);color:#21170f;border:1px solid #ffad7e;border-radius:8px;font-size:14px;font-weight:600}.is-recording:has(#studioView:not([hidden])) .live-return{display:none}
 /* Review 7: preserve a readable flow at small phone widths. */
 .device-field,.gain-header,.meter-label{font-size:14px}@media(max-width:520px){.session-bar{display:block}.session-name input{width:100%}.connection-label{display:block;max-width:none;text-align:left;margin-top:5px}.record-transport{position:static}.is-recording .record-transport{position:sticky;top:0}}
+.cut-row{display:flex;align-items:center;gap:18px;padding:8px 0;border-top:1px solid var(--line)}.cut-row>span{flex:1}.cut-row .button{min-height:44px}
