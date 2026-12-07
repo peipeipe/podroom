@@ -100,8 +100,11 @@ export class StudioConnection {
     if (this.conn && this.conn !== conn) { conn.on('open', () => conn.close()); return; }
     this.conn = conn;
     let authenticated = false;
+    let pendingPCM;
+    const acceptPCM = channel => {if(channel.label!=='podroom-pcm')return;if(authenticated)this.cb.onPCMChannel?.(channel);else pendingPCM=channel;};
     const timeout = setTimeout(() => { if (!authenticated) conn.close(); }, 15000);
     conn.on('open', () => {
+      conn.peerConnection?.addEventListener?.('datachannel',e=>acceptPCM(e.channel));
       if (this.role === 'guest') conn.send({ kind:'auth', key:this.key });
     });
     conn.on('data', message => {
@@ -112,12 +115,14 @@ export class StudioConnection {
           clearTimeout(timeout);
           this.authorized = conn.peer;
           conn.send({kind:'accepted'});
+          const pcm=conn.peerConnection?.createDataChannel?.('podroom-pcm',{ordered:false,maxRetransmits:0});if(pcm)this.cb.onPCMChannel?.(pcm);
           this.status('ゲストが参加しました');
         } else if (this.role === 'guest' && message.kind === 'accepted') {
           authenticated = true;
           clearTimeout(timeout);
           clearTimeout(this.authTimer);
           this.authorized = conn.peer;
+          if(pendingPCM){this.cb.onPCMChannel?.(pendingPCM);pendingPCM=null;}
           this.watchCall(this.peer.call(conn.peer, this.stream, {sdpTransform:audioSDP}));
           this.authResolve?.();
           this.status('ホストに接続しました');
@@ -172,7 +177,7 @@ export class StudioConnection {
     return true;
   }
   async receive(message) {
-    if (message.kind === 'app') { this.cb.onMessage?.(message.data); return; }
+    if (message.kind === 'app') { await this.cb.onMessage?.(message.data); return; }
     if (message.kind === 'file-start') {
       if (this.incoming.size || !Number.isSafeInteger(message.size) || message.size < 0 || message.size > MAX_FILE || typeof message.id !== 'string') return;
       this.incoming.set(message.id, {size:message.size,type:message.type,meta:message.meta,chunks:[],received:0,index:0});
