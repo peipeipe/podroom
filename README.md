@@ -57,3 +57,9 @@ Cloudflareダッシュボードの Workers & Pages → Create → Import a repos
 ## 検証状況
 
 自動検証12件: PCM編集・WAV形式・非圧縮転送・RTC制御のテスト。公開ブラウザで3秒のWAV読み込み→前後トリムと区間削除→1.5秒の32-bit float WAV書き出しを確認。Cloud環境にマイクがないため実機録音は未検証。実マイクと異なる回線の2端末を使う長時間収録、NAT越え、音質・遅延測定は別途実機確認が必要です。
+
+## デザイン改善と自己レビュー
+
+Product Designで3案を比較し、Broadcast Console案で収録画面を再設計しました。上部ナビゲーション、大きなタイマー、個別音声チャンネル、必要時に開く設定を採用しています。Phosphor Iconsのライセンスは `vendor/icons/LICENSE`。
+
+10回のレビュー・修正の記録: [review/10-pass-review.md](review/10-pass-review.md)。比較画像と検証限界を含むデザインQA: [design-qa.md](design-qa.md)。公開URL: https://podroom.peipeipe.workers.dev/ 。
