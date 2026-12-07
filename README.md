@@ -28,7 +28,7 @@
 
 ## 開発
 
-Node.js 20+。追加パッケージ不要。
+Node.js 20+。アプリ本体の実行依存はありません。開発用Wranglerは `npm ci --cache /tmp/podroom-npm` でインストール。
 
 ```sh
 npm test
@@ -44,8 +44,16 @@ Google Fontsが使えない場合はシステムフォントへフォールバ�
 
 ## 公開
 
-`npm run build` で `dist/` を生成。静的HTTPSホスティングへ配信可能。Sites設定は `.openai/hosting.json`。GitHub Actionsはテストとビルドを行います。Sitesへの本番公開はSitesのバージョン保存・デプロイAPIで実施。
+`npm run build` で `dist/` を生成。静的HTTPSホスティングへ配信可能。本番はCloudflare Workers Static Assets。設定は `wrangler.jsonc`。サーバー処理・有料のDBやストレージは使用しません。GitHub Actionsはテストとビルドを行います。
+
+```sh
+npx wrangler login
+npm run deploy:check
+npm run deploy
+```
+
+Cloudflareダッシュボードの Workers & Pages → Create → Import a repository で `peipeipe/podroom` を接続すると、GitHub連携の自動デプロイが可能です。ビルド: `npm run build`、デプロイ: `npx wrangler deploy`、ルート: `/`。APIトークンをコードやチャットに書かないでください。課金プランへのアップグレードは不要です。
 
 ## 検証状況
 
-自動検証はPCM編集・WAV形式・RTC制御のモックテスト。実マイクと異なる回線の2端末を使う長時間収録、NAT越え、音質・遅延測定は別途実機確認が必要です。
+自動検証12件: PCM編集・WAV形式・非圧縮転送・RTC制御のテスト。公開ブラウザで3秒のWAV読み込み→前後トリムと区間削除→1.5秒の32-bit float WAV書き出しを確認。Cloud環境にマイクがないため実機録音は未検証。実マイクと異なる回線の2端末を使う長時間収録、NAT越え、音質・遅延測定は別途実機確認が必要です。
