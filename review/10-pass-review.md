@@ -22,3 +22,13 @@ Verification: syntax and RTC auth/backpressure tests; live two-tab outcome pendi
 Browser evidence: demo input starts PCM capture; timer advances, start/invite/mode controls lock, stop remains enabled. Storage is awaited before showing editing.
 Found P1: navigating to Help or Library during recording hid the only stop control. Added a persistent recording-return action outside Studio. Worklet stop now resumes its AudioContext before awaiting its stop barrier. Saving state locks repeat stop clicks; unload guard covers the finishing/transfer phase as well as active capture.
 Verification: browser recording/stop and persisted waveform tested again in passes 5–6; syntax and audio edit tests pass.
+
+## 5. Non-destructive editing and export
+Browser: recorded 33.62 seconds of demo input, trimmed to 0.5–2.5 sec, removed 1.0–1.5 sec, exported WAV. Parsed actual browser download: format 3 Float32, 48kHz, exactly 1.5 sec.
+Found P2: editor duration showed source duration after cuts; Undo looked actionable with no history; cut validation ignored positive track offsets; stopping a preview could asynchronously clear a new source. Fixed edited-duration calculation, Undo disabled state, aligned-length validation and source-specific onended cleanup. Source audio remains unchanged.
+Verification: exported file header/length assertions plus existing cut/overlap/WAV tests. Final browser pass verifies the corrected 1.50 sec display.
+
+## 6. Saved recordings, recovery and edit persistence
+Reviewed IndexedDB chunk recovery and library metadata against the browser recording generated in pass 5.
+Found P1/P2: edit settings disappeared when reopening a saved recording; cross-tab localStorage snapshots could hide the other tab's session; receiving a guest original reset edits already underway. Added device-local edit snapshots (trim, cuts, fades, gains, offsets and title), restored on reopening. Library now reconciles with actual IndexedDB session metadata, preserving interrupted recordings and actual durations. Receiving a remote original preserves current editing decisions. Added safe JSON parsing and storage failure notices.
+Verification: final browser reopen after reload checks persisted cuts and edited duration; IndexedDB remains the source of audio truth. No cloud storage is implied.
